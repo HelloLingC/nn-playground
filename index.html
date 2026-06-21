@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-CN"> <!-- lang updated dynamically by i18n -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neural Network Playground</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #242836;
+    --border: #2e3348;
+    --text: #e4e6f0;
+    --text-dim: #8b8fa8;
+    --accent: #6c8cff;
+    --accent2: #ff6b8a;
+    --accent3: #4ecdc4;
+    --positive: #4ecdc4;
+    --negative: #ff6b8a;
+    --glow: rgba(108, 140, 255, 0.15);
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 24px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header h1 {
+    font-size: 18px;
+    font-weight: 600;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .header .epoch-info {
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  .header .epoch-info span {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .lang-toggle {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+
+  .lang-toggle:hover { border-color: var(--accent); background: rgba(108, 140, 255, 0.1); }
+
+  /* Main layout */
+  .main {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 280px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Sidebar scrollbar */
+  .sidebar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .sidebar::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .sidebar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .sidebar::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 3px;
+  }
+
+  .sidebar::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+  }
+
+  .control-group {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 14px;
+    border: 1px solid var(--border);
+  }
+
+  .control-group h3 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+  }
+
+  .control-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .control-row:last-child { margin-bottom: 0; }
+
+  .control-row label {
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .control-row .value {
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 500;
+    min-width: 40px;
+    text-align: right;
+  }
+
+  select, input[type="range"] {
+    width: 100%;
+    margin-top: 4px;
+  }
+
+  select {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 13px;
+    cursor: pointer;
+    outline: none;
+  }
+
+  select:focus { border-color: var(--accent); }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    outline: none;
+    margin-top: 8px;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    box-shadow: 0 0 6px var(--glow);
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    flex: 1;
+    min-width: 50px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface2);
+    color: var(--text);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    font-weight: 500;
+  }
+
+  .btn:hover { border-color: var(--accent); background: rgba(108, 140, 255, 0.1); }
+
+  .btn.primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .btn.primary:hover { background: #5a7aee; }
+
+  .btn.danger {
+    border-color: var(--accent2);
+    color: var(--accent2);
+  }
+
+  .btn.danger:hover { background: rgba(255, 107, 138, 0.1); }
+
+  /* Architecture buttons */
+  .arch-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .arch-btn {
+    padding: 6px 4px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--text-dim);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .arch-btn:hover { border-color: var(--accent); color: var(--text); }
+  .arch-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(108, 140, 255, 0.1); }
+
+  /* Content area */
+  .content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .viz-row {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .viz-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .viz-panel .panel-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    padding: 10px 14px 6px;
+    font-weight: 600;
+  }
+
+  .viz-panel canvas {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+  }
+
+  .panel-network { flex: 1.2; border-right: 1px solid var(--border); }
+  .panel-data { flex: 1; }
+  .panel-loss { height: 160px; border-top: 1px solid var(--border); }
+
+  /* Stats bar */
+  .stats-bar {
+    display: flex;
+    gap: 20px;
+    padding: 8px 16px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+  }
+
+  .stat-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .stat-label { color: var(--text-dim); }
+  .stat-value { color: var(--accent); font-weight: 600; }
+
+  /* Tooltip */
+  .tooltip {
+    position: absolute;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 11px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+    z-index: 100;
+    white-space: nowrap;
+  }
+
+  .tooltip.visible { opacity: 1; }
+
+  /* Scenario explanation panel */
+  .scenario-info {
+    background: linear-gradient(135deg, rgba(108, 140, 255, 0.08), transparent);
+    border-left: 3px solid var(--accent);
+  }
+
+  .scenario-question {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+
+  .scenario-explanation {
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    margin-bottom: 10px;
+  }
+
+  .scenario-suggestion {
+    font-size: 12px;
+    color: var(--accent3);
+    line-height: 1.5;
+    padding: 8px 10px;
+    background: rgba(78, 205, 196, 0.08);
+    border-radius: 6px;
+    border-left: 2px solid var(--accent3);
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .main { flex-direction: column; }
+    .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; overflow-x: auto; }
+    .control-group { min-width: 200px; }
+    .viz-row { flex-direction: column; }
+    .panel-network { border-right: none; border-bottom: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1 data-i18n="app.h1">Neural Network Playground</h1>
+    <div class="header-right">
+      <div class="epoch-info">
+        <span data-i18n="header.epoch">Epoch:</span> <span id="epochCount">0</span> &nbsp;|&nbsp;
+        <span data-i18n="header.loss">Loss:</span> <span id="lossValue">-</span> &nbsp;|&nbsp;
+        <span data-i18n="header.accuracy">Accuracy:</span> <span id="accValue">-</span>
+      </div>
+      <button class="lang-toggle" id="langToggle" data-i18n="lang.toggle">EN</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="sidebar">
+      <!-- Scenario -->
+      <div class="control-group">
+        <h3 data-i18n="scenario.title">引导实验场景</h3>
+        <select id="scenarioSelect">
+          <option value="" data-i18n="scenario.none">自由探索（无场景）</option>
+        </select>
+      </div>
+
+      <!-- Scenario Info -->
+      <div class="control-group scenario-info" id="scenarioInfo" style="display: none;">
+        <div class="scenario-question" id="scenarioQuestion"></div>
+        <div class="scenario-explanation" id="scenarioExplanation"></div>
+        <div class="scenario-suggestion" id="scenarioSuggestion"></div>
+      </div>
+
+      <!-- Dataset -->
+      <div class="control-group">
+        <h3 data-i18n="dataset.title">数据集</h3>
+        <select id="datasetSelect">
+          <option value="xor" data-i18n="dataset.xor">XOR 异或</option>
+          <option value="circle" data-i18n="dataset.circle">同心圆</option>
+          <option value="spiral" data-i18n="dataset.spiral">双螺旋</option>
+          <option value="moons" data-i18n="dataset.moons">月牙形</option>
+          <option value="gaussian" data-i18n="dataset.gaussian">高斯聚类</option>
+        </select>
+      </div>
+
+      <!-- Architecture -->
+      <div class="control-group">
+        <h3 data-i18n="arch.title">网络结构</h3>
+        <div class="arch-grid">
+          <div class="arch-btn" data-arch="2,4,1">2-4-1</div>
+          <div class="arch-btn active" data-arch="2,6,4,1">2-6-4-1</div>
+          <div class="arch-btn" data-arch="2,8,4,1">2-8-4-1</div>
+          <div class="arch-btn" data-arch="2,8,8,1">2-8-8-1</div>
+        </div>
+      </div>
+
+      <!-- Activation -->
+      <div class="control-group">
+        <h3 data-i18n="activation.title">激活函数</h3>
+        <select id="activationSelect">
+          <option value="relu">ReLU</option>
+          <option value="sigmoid">Sigmoid</option>
+          <option value="tanh" selected>Tanh</option>
+          <option value="leaky_relu">Leaky ReLU</option>
+        </select>
+      </div>
+
+      <!-- Learning Rate -->
+      <div class="control-group">
+        <h3 data-i18n="hyperparams.title">超参数</h3>
+        <div class="control-row">
+          <label data-i18n="hyperparams.lr">学习率</label>
+          <span class="value" id="lrValue">0.03</span>
+        </div>
+        <input type="range" id="lrSlider" min="0.001" max="0.2" step="0.001" value="0.03">
+        <div class="control-row" style="margin-top:10px">
+          <label data-i18n="hyperparams.speed">训练速度</label>
+          <span class="value" id="speedValue">10</span>
+        </div>
+        <input type="range" id="speedSlider" min="1" max="50" step="1" value="10">
+        <div class="control-row" style="margin-top:10px">
+          <label data-i18n="hyperparams.noise">噪声强度</label>
+          <span class="value" id="noiseValue">0.00</span>
+        </div>
+        <input type="range" id="noiseSlider" min="0" max="0.5" step="0.01" value="0">
+      </div>
+
+      <!-- Controls -->
+      <div class="control-group">
+        <h3 data-i18n="controls.title">控制</h3>
+        <div class="btn-row">
+          <button class="btn primary" id="btnPlay" data-i18n="controls.train">▶ 训练</button>
+          <button class="btn" id="btnStep" data-i18n="controls.step">单步</button>
+          <button class="btn danger" id="btnReset" data-i18n="controls.reset">重置</button>
+        </div>
+      </div>
+
+      <!-- Legend -->
+      <div class="control-group">
+        <h3 data-i18n="legend.title">图例</h3>
+        <div style="font-size:12px; line-height:1.8; color: var(--text-dim);">
+          <div><span style="color:#4ecdc4">●</span> <span data-i18n="legend.classA">类别 A (正类)</span></div>
+          <div><span style="color:#ff6b8a">●</span> <span data-i18n="legend.classB">类别 B (负类)</span></div>
+          <div style="margin-top:4px" data-i18n="legend.weights">连线颜色/粗细 = 权重</div>
+          <div data-i18n="legend.boundary">背景色 = 决策边界</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="viz-row">
+        <div class="viz-panel panel-network">
+          <div class="panel-title" data-i18n="panel.network">网络结构</div>
+          <canvas id="networkCanvas"></canvas>
+        </div>
+        <div class="viz-panel panel-data">
+          <div class="panel-title" data-i18n="panel.boundary">决策边界</div>
+          <canvas id="dataCanvas"></canvas>
+        </div>
+      </div>
+      <div class="viz-panel panel-loss">
+        <div class="panel-title" data-i18n="panel.loss">损失曲线</div>
+        <canvas id="lossCanvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-item">
+      <span class="stat-label" data-i18n="stats.params">参数量:</span>
+      <span class="stat-value" id="paramCount">-</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label" data-i18n="stats.data">数据点:</span>
+      <span class="stat-value" id="dataCount">-</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label" data-i18n="stats.activation">激活:</span>
+      <span class="stat-value" id="actName">Tanh</span>
+    </div>
+  </div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
