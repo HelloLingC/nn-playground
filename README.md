@@ -2,6 +2,8 @@
 
 An interactive visualization tool for learning how neural networks work. Build, train, and observe a multi-layer perceptron in real time — watch decision boundaries form, loss curves descend, and neurons activate as the network learns.
 
+Try it online: https://lycois.org/htmls/nn-playground/index.html
+
 ![Screenshot](images/chrome_NL4prkSvxD.png)
 
 ## Features
